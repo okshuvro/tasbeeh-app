@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Digital Tasbeeh</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Segoe UI, sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+text-align:center;
+background:rgba(255,255,255,0.05);
+padding:40px;
+border-radius:20px;
+box-shadow:0 0 40px rgba(0,0,0,0.4);
+width:90%;
+max-width:420px;
+}
+
+.title{
+font-size:28px;
+margin-bottom:20px;
+}
+
+.count{
+font-size:80px;
+font-weight:bold;
+margin:20px 0;
+}
+
+input{
+padding:10px;
+font-size:16px;
+border-radius:8px;
+border:none;
+width:100px;
+text-align:center;
+}
+
+button{
+padding:14px 25px;
+font-size:18px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+margin:10px;
+}
+
+.countBtn{
+background:#22c55e;
+color:white;
+}
+
+.resetBtn{
+background:#ef4444;
+color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="app">
+
+<div class="title">📿 Digital Tasbeeh</div>
+
+<div class="count" id="count">0</div>
+
+<div>
+🎯 Target:
+<input type="number" id="target" value="33">
+</div>
+
+<div>
+<button class="countBtn" onclick="increase()">Count</button>
+<button class="resetBtn" onclick="reset()">Reset</button>
+</div>
+
+</div>
+
+<script>
+
+let count = localStorage.getItem("tasbeehCount") || 0;
+count = parseInt(count);
+
+const countDisplay = document.getElementById("count");
+const targetInput = document.getElementById("target");
+
+countDisplay.innerText = count;
+
+
+/* beep */
+
+function beep(){
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const oscillator = audioCtx.createOscillator();
+const gainNode = audioCtx.createGain();
+
+oscillator.connect(gainNode);
+gainNode.connect(audioCtx.destination);
+
+oscillator.frequency.value = 1200;
+oscillator.type = "square";
+
+gainNode.gain.value = 0.7;
+
+oscillator.start();
+setTimeout(()=>oscillator.stop(),300);
+
+}
+
+
+/* vibration */
+
+function vibrate(){
+
+if(navigator.vibrate){
+navigator.vibrate(300);
+}
+
+}
+
+
+/* increase */
+
+function increase(){
+
+count++;
+
+countDisplay.innerText = count;
+
+localStorage.setItem("tasbeehCount",count);
+
+let target = parseInt(targetInput.value);
+
+if(target>0 && count % target === 0){
+
+beep();
+vibrate();
+
+}
+
+}
+
+
+/* reset */
+
+function reset(){
+
+count = 0;
+
+countDisplay.innerText = count;
+
+localStorage.setItem("tasbeehCount",count);
+
+}
+
+
+/* keyboard */
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowUp"){
+increase();
+}
+
+if(e.key==="ArrowDown"){
+reset();
+}
+
+});
+
+
+/* tap screen */
+
+document.getElementById("app").addEventListener("click",function(e){
+
+if(e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT"){
+increase();
+}
+
+});
+
+</script>
+
+</body>
+</html>
